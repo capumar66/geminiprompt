@@ -1,0 +1,17 @@
+{
+    "name": "gemini-prompt-app",
+    "version": "1.0.0",
+    "description": "Web app to prompt Gemini AI and export responses as DOCX",
+    "type": "module",
+    "main": "server.js",
+    "scripts": {
+        "start": "node server.js",
+        "dev": "node server.js"
+    },
+    "dependencies": {
+        "@google/genai": "^1.0.0",
+        "express": "^4.21.0",
+        "marked": "^15.0.0",
+        "html-docx-js-typescript": "^0.1.5"
+    }
+}
