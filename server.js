@@ -32,14 +32,19 @@ app.post('/api/generate', async (req, res) => {
             return res.status(500).json({ error: 'Gemini API key is not configured. Please set GEMINI_API_KEY environment variable.' });
         }
 
-        const { prompt } = req.body;
+        const { prompt, plainText } = req.body;
         if (!prompt || !prompt.trim()) {
             return res.status(400).json({ error: 'Prompt is required.' });
         }
 
+        // When plain text mode is requested, instruct the model to avoid markdown
+        const finalPrompt = plainText
+            ? `${prompt}\n\n[IMPORTANT: Respond in plain text only. Do NOT use any Markdown formatting such as headers (#), bold (**), italic (*), lists (- or *), code blocks (\`), links, or tables. Use only plain text.]`
+            : prompt;
+
         const response = await ai.models.generateContent({
             model: 'gemini-3-flash-preview',
-            contents: prompt,
+            contents: finalPrompt,
         });
 
         const markdown = response.text ?? '';

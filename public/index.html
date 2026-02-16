@@ -52,6 +52,14 @@
       </label>
       <textarea id="promptInput" class="card__textarea" rows="5"
         placeholder="Es: Scrivi un articolo sulle ultime innovazioni nel campo dell'intelligenza artificiale..."></textarea>
+      <div class="output-mode-toggle">
+        <span class="output-mode-toggle__label output-mode-toggle__label--active" id="labelMarkdown">Markdown</span>
+        <label class="toggle-switch">
+          <input type="checkbox" id="outputModeToggle" />
+          <span class="toggle-switch__slider"></span>
+        </label>
+        <span class="output-mode-toggle__label" id="labelPlain">Testo semplice</span>
+      </div>
       <div class="card__actions">
         <span id="charCount" class="card__char-count">0 caratteri</span>
         <button id="generateBtn" class="btn btn--primary" type="button">
@@ -111,7 +119,7 @@
 
     <!-- Footer -->
     <footer class="footer">
-      <p>Powered by <strong>Google Gemini Flash 3.0</strong> — Made with ❤️</p>
+      <p>Powered by <strong>Google Gemini Flash 3.0</strong></p>
     </footer>
   </div>
 

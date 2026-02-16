@@ -8,8 +8,45 @@ const outputSection = document.getElementById('outputSection');
 const outputContent = document.getElementById('outputContent');
 const copyBtn = document.getElementById('copyBtn');
 const downloadBtn = document.getElementById('downloadBtn');
+const outputModeToggle = document.getElementById('outputModeToggle');
+const labelMarkdown = document.getElementById('labelMarkdown');
+const labelPlain = document.getElementById('labelPlain');
 
 let currentMarkdown = '';
+
+// ── Output rendering helper ─────────────────────────────────────────
+function renderOutput() {
+    const isPlain = outputModeToggle.checked;
+
+    // Update label highlights (always, even without content)
+    labelMarkdown.classList.toggle('output-mode-toggle__label--active', !isPlain);
+    labelPlain.classList.toggle('output-mode-toggle__label--active', isPlain);
+
+    if (!currentMarkdown) return;
+
+    if (isPlain) {
+        // Plain text mode
+        const pre = document.createElement('pre');
+        pre.className = 'plaintext-output';
+        pre.textContent = currentMarkdown;
+        outputContent.innerHTML = '';
+        outputContent.appendChild(pre);
+        downloadBtn.disabled = true;
+        downloadBtn.style.opacity = '0.35';
+        downloadBtn.style.pointerEvents = 'none';
+    } else {
+        // Markdown mode
+        outputContent.innerHTML = marked.parse(currentMarkdown);
+        downloadBtn.disabled = false;
+        downloadBtn.style.opacity = '1';
+        downloadBtn.style.pointerEvents = 'auto';
+    }
+}
+
+// ── Toggle change (re-render existing output) ───────────────────────
+outputModeToggle.addEventListener('change', () => {
+    renderOutput();
+});
 
 // ── Character counter ───────────────────────────────────────────────
 promptInput.addEventListener('input', () => {
@@ -29,10 +66,11 @@ generateBtn.addEventListener('click', async () => {
     setLoading(true);
 
     try {
+        const isPlain = outputModeToggle.checked;
         const res = await fetch('/api/generate', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ prompt }),
+            body: JSON.stringify({ prompt, plainText: isPlain }),
         });
 
         if (!res.ok) {
@@ -43,8 +81,8 @@ generateBtn.addEventListener('click', async () => {
         const data = await res.json();
         currentMarkdown = data.markdown;
 
-        // Render markdown
-        outputContent.innerHTML = marked.parse(currentMarkdown);
+        // Render output using current mode
+        renderOutput();
         outputSection.hidden = false;
 
         // Smooth scroll to output
